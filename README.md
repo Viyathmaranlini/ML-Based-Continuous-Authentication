@@ -67,6 +67,6 @@ The EER improvement is statistically significant (paired t-test, p = 0.026); the
 - Configurations are selected by **EER**, since it is the relevant metric for authentication. Selecting by accuracy would have picked a different model; this is discussed in the coursework report.
 - Figures (ROC curves, confusion matrices, Fisher profiles, optimisation plots) are in `results/`.
 
-## Author
+## Disclaimer
 
-Viyathma Arukgoda
+- This repository is created for AI/ML coursework and is not intended for commercial use.
