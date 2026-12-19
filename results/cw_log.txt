@@ -1,0 +1,127 @@
+=== PUSL3123 coursework pipeline ===
+Run started: 21-Aug-2026 07:39:20
+
+--- Task 1: descriptive statistics ---
+
+FreqD  (360 samples x 43 features)
+  feature value range      : [-0.112, 1.142]
+  mean intra-user variance : 0.0008
+  mean inter-user variance : 0.0055
+  mean Fisher ratio (FDay) : 6.8616
+  mean Fisher ratio (MDay) : 6.2839
+  features with F > 1      : 27 of 43
+
+TimeD  (360 samples x 88 features)
+  feature value range      : [-2.429, 300.000]
+  mean intra-user variance : 39.3806
+  mean inter-user variance : 434.6725
+  mean Fisher ratio (FDay) : 15.1046
+  mean Fisher ratio (MDay) : 17.0567
+  features with F > 1      : 66 of 88
+
+TimeD_FreqD  (360 samples x 131 features)
+  feature value range      : [-2.429, 300.000]
+  mean intra-user variance : 26.4544
+  mean inter-user variance : 291.9955
+  mean Fisher ratio (FDay) : 12.3989
+  mean Fisher ratio (MDay) : 13.5206
+  features with F > 1      : 93 of 131
+      <strong>FeatureSet</strong>       <strong>NF</strong>      <strong>IntraVar</strong>     <strong>InterVar</strong>     <strong>FisherFDay</strong>    <strong>FisherMDay</strong>    <strong>NumDiscriminative</strong>
+    <strong>_______________</strong>    <strong>___</strong>    <strong>__________</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>__________</strong>    <strong>_________________</strong>
+
+    {'FreqD'      }     43    0.00076065    0.0055147      6.8616        6.2839             27        
+    {'TimeD'      }     88        39.381       434.67      15.105        17.057             66        
+    {'TimeD_FreqD'}    131        26.454          292      12.399        13.521             93        
+
+
+--- Task 2: baseline patternnet(10), trainscg ---
+FreqD           ID acc: same-day 87.73% +/- 3.27  cross-day 74.50% +/- 3.89  drop 13.23 pp
+                EER   : same-day 4.12%          cross-day 9.43%
+TimeD           ID acc: same-day 96.82% +/- 1.44  cross-day 88.22% +/- 4.15  drop 8.60 pp
+                EER   : same-day 0.95%          cross-day 4.50%
+Per-user cross-day (TimeD, 10-run mean):
+    <strong>User</strong>    <strong>CrossDayAcc</strong>    <strong>CrossDayEER</strong>
+    <strong>____</strong>    <strong>___________</strong>    <strong>___________</strong>
+
+      1       94.444           1.7901 
+      2          100       1.1102e-14 
+      3       97.778         0.030864 
+      4           95           1.8236 
+      5       93.056           2.7531 
+      6       89.167           1.6068 
+      7       96.944           2.8395 
+      8       99.444          0.61728 
+      9       78.611           10.039 
+     10       37.778           12.365 
+
+TimeD_FreqD     ID acc: same-day 97.45% +/- 1.65  cross-day 86.58% +/- 1.28  drop 10.87 pp
+                EER   : same-day 0.92%          cross-day 7.48%
+      <strong>FeatureSet</strong>       <strong>SameDayAcc</strong>    <strong>SameDayStd</strong>    <strong>CrossDayAcc</strong>    <strong>CrossDayStd</strong>    <strong>DropPP</strong>    <strong>SameDayEER</strong>    <strong>CrossDayEER</strong>
+    <strong>_______________</strong>    <strong>__________</strong>    <strong>__________</strong>    <strong>___________</strong>    <strong>___________</strong>    <strong>______</strong>    <strong>__________</strong>    <strong>___________</strong>
+
+    {'FreqD'      }      87.727        3.2708          74.5         3.8929       13.227      4.1195        9.4254   
+    {'TimeD'      }      96.818        1.4374        88.222         4.1537        8.596     0.94747        4.5021   
+    {'TimeD_FreqD'}      97.455        1.6487        86.583         1.2833       10.871     0.92222        7.4759   
+
+
+--- Task 3: optimisation (feature set: TimeD, best cross-day baseline) ---
+  selection half: 180 samples | untouched test half: 180 samples
+  (configurations are selected by minimising EER, the authentication metric)
+  hidden=5     acc 83.50% +/- 5.86   EER 6.43% +/- 3.24
+  hidden=10    acc 86.33% +/- 4.74   EER 5.19% +/- 2.20
+  hidden=20    acc 87.39% +/- 3.21   EER 4.70% +/- 2.45
+  hidden=30    acc 89.11% +/- 2.71   EER 5.10% +/- 3.08
+  hidden=50    acc 88.94% +/- 2.60   EER 4.49% +/- 2.31
+  hidden=75    acc 89.39% +/- 3.08   EER 5.73% +/- 3.08
+  hidden=100   acc 87.33% +/- 2.85   EER 5.56% +/- 2.42
+  -> selected hidden = 50 (EER 4.49% +/- 2.31, acc 88.94%)
+  (i) controlled solver comparison at hidden = 20
+      trainscg    acc 87.39% +/- 3.21   EER 4.70%
+      trainlm     acc 88.67% +/- 3.11   EER 4.76%
+      trainbr     acc 88.44% +/- 2.22   EER 2.84%
+      traingdx    acc 86.61% +/- 1.93   EER 4.65%
+  (ii) at hidden = 50 the network has 4960 weights; trainlm and trainbr excluded
+       (LM Hessian is 4960x4960 - impractical). This scaling limit is itself a finding.
+      trainscg    acc 88.94% +/- 2.60   EER 4.49%
+      traingdx    acc 89.11% +/- 2.91   EER 3.97%
+  -> best solver at hidden = 50: traingdx (EER 3.97%)
+  -> BASE PAIR across all 13 measured combinations: trainbr at hidden=20 (EER 2.84%, acc 88.44%)
+     feature selection, PCA and fusion below all run on this pair.
+  top-10   feats  acc 84.28% +/- 3.54   EER 5.55%
+  top-20   feats  acc 89.28% +/- 3.62   EER 3.90%
+  top-30   feats  acc 87.50% +/- 4.77   EER 5.70%
+  top-50   feats  acc 88.00% +/- 1.21   EER 5.55%
+  top-79   feats  acc 88.39% +/- 1.93   EER 3.65%
+  top-80   feats  acc 90.00% +/- 3.32   EER 3.23%
+  top-88   feats  acc 88.28% +/- 2.61   EER 5.25%
+  PCA 80% var    acc 84.06% +/- 3.64   EER 8.11%
+  PCA 90% var    acc 86.78% +/- 3.14   EER 7.11%
+  PCA 95% var    acc 87.56% +/- 2.32   EER 7.17%
+  PCA 99% var    acc 86.67% +/- 1.41   EER 6.65%
+
+  Score-level fusion (TimeD + FreqD):
+    TimeD alone      88.44%
+    FreqD alone      82.28%
+    fusion (sum)     89.50% +/- 2.76   EER 4.88%
+    fusion (weighted)89.39% +/- 1.86   EER 4.88%
+
+--- Final optimised configuration ---
+  candidate A (top-80 Fisher features): acc 90.00% +/- 3.32  EER 3.23%
+  candidate B (PCA 99% variance)      : acc 86.67% +/- 1.41  EER 6.65%
+  candidate C (score fusion (weighted)): acc 89.39% +/- 1.86  EER 4.88%
+  candidate D (trainbr at hidden=20, all 88 features): acc 88.44% +/- 2.22  EER 2.84%
+  NOTE: selecting by accuracy would have chosen candidate A (Fisher selection), but by
+        EER it is candidate D (no reduction). The two criteria disagree - discuss this.
+  -> selected on the selection half: trainbr at hidden=20, all 88 features (EER 2.84%, acc 88.44%)
+
+--- Held-out test half (never used for selection) ---
+
+  BASELINE : hidden=10, trainscg, all features
+    accuracy  90.11% +/- 3.70    EER  3.89%
+  OPTIMISED: hidden=20, trainFcn=trainbr, trainbr at hidden=20, all 88 features
+    accuracy  91.39% +/- 1.82    EER  2.06%
+  CHANGE   : accuracy +1.28 pp    EER -1.83 pp
+  paired t-test on accuracy: p = 0.3296 (NOT significant at alpha = 0.05)
+  paired t-test on EER     : p = 0.0258 (significant at alpha = 0.05)
+
+All results and figures written to C:\Users\ASUS\OneDrive\Documents\MATLAB\AIML Referral CW\src\results
